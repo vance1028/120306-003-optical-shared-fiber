@@ -1,0 +1,121 @@
+{
+  "wires": [
+    {
+      "id": "w1",
+      "strand": "F",
+      "from": "p1",
+      "to": "A",
+      "at": 1
+    },
+    {
+      "id": "w2",
+      "strand": "F",
+      "from": "p1",
+      "to": "B",
+      "at": 17
+    },
+    {
+      "id": "w3",
+      "strand": "F2",
+      "from": "p2",
+      "to": "A",
+      "at": 16
+    }
+  ],
+  "meter": [
+    {
+      "id": "m1",
+      "boot": "a",
+      "port": "p1",
+      "power": 8,
+      "at": 4
+    },
+    {
+      "id": "m2",
+      "boot": "b",
+      "port": "p2",
+      "power": 8,
+      "tone": "exp-A",
+      "at": 18
+    },
+    {
+      "id": "m3",
+      "boot": "a",
+      "port": "p1",
+      "power": 8,
+      "at": 13
+    }
+  ],
+  "verify": [
+    {
+      "id": "l1",
+      "strand": "F2",
+      "loop": "out",
+      "at": 17
+    },
+    {
+      "id": "l2",
+      "strand": "F2",
+      "loop": "back",
+      "at": 22
+    }
+  ],
+  "slots": [
+    {
+      "tenant": "A",
+      "strand": "F",
+      "start": 0,
+      "continuous": 0
+    },
+    {
+      "tenant": "B",
+      "strand": "F",
+      "start": 18,
+      "continuous": 7
+    }
+  ],
+  "receipt": [
+    {
+      "id": "s1",
+      "tenant": "A",
+      "strand": "F",
+      "window": [
+        4,
+        12
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "cl1",
+      "tenant": "A",
+      "strand": "F",
+      "stableThrough": 16,
+      "mode": "splittable"
+    },
+    {
+      "id": "cl2",
+      "tenant": "B",
+      "strand": "F",
+      "stableThrough": 25,
+      "minContinuous": 7
+    }
+  ],
+  "bookings": [
+    {
+      "id": "br1",
+      "kind": "request",
+      "tenant": "A",
+      "strand": "F2",
+      "at": 16
+    },
+    {
+      "id": "br2",
+      "kind": "received",
+      "tenant": "A",
+      "strand": "F",
+      "at": 13,
+      "ref": "s1"
+    }
+  ]
+}
