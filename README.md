@@ -1,18 +1,82 @@
 # 光通信实验间的可撤光路与试验接续
 
-## 现场资料
+多租户共用一套接入仪与备用纤芯的本地联调项目。所有设备、仪表、激光均为合成数据与本机进程，**没有任何真实激光控制**。
 
-wires 给物理端口、每条纤芯和部署过程。meter 的 power 是接收观察，tone 为激励标记，boot 独立。verify 的 loop 指哪一个方向已有现场见证。slots 的 continuous 约束给连续采样最小时间段；receipt 是实际领取的资料版本。
+## 现场纪律（系统必须守住的规则）
 
-routes 的 change 是实际改接，claim 中 stableThrough 仅是租户已经获得的接续时限。光功率仅可说明读数。本地合成时间区间的终点不计。
+1. **亮灯不等于接通**：监听端会看到从邻侧绕回的同强度信号，光功率只能说明「读到数」。实用光路须同时具备新仪表的激励标记（tone）与正、反两个方向的现场回环见证。
+2. **回环只证明当时那一端**：手持回环只对它测通的那个端口、那一时刻生效的物理段有效；换插后的回环不能给旧配置作证。
+3. **一端受控**：现场换插时只能保持一端受控；跳纤指令先发设备 inbox（仅收讫），是否真改接以随后的 wires/verify 来件为准。
+4. **旧仪表不能单独确证**：旧仪表只给本机端口与收光功率，没有激励标记，读数只能作功率附注。
+5. **旧波形按原物理路径认领**：旧端离线再连后的波形，只有原 strand/端口/台位路径可认领，不能凭新光路编号代领旁边工作的采样。
+6. **保护已确证光路**：已封存证据包与已签收观测的采样窗口受保护，不再分配给他人；无依赖的独立支路（splittable）在其它资源上继续。
+7. **接续先反向测通**：可实办移到备纤芯，但承诺后半段为可比较试验前，备纤芯必须已有一次反向（back）测通。
+8. **重测只许一次**：连续窗口不够时，验收人员可选择一次重测，并必须交代已发区间。
+9. **迟到回环不无痕改写**：已签收观测不会被迟到来件无痕修改；无关来件拒收，相关来件开争议，按窗口内实际作用裁决，否定记录引用原交付编号以便追查。
 
-## 终端联调
+时间区间一律为半开区间 `[start, end)`，终点不计。
 
-使用 Node.js 24。现场资料为合成数据，多个本机设备进程可用不同的 JSON 来件运行。默认端口由系统分配，启动时输出 port，可在资料路径后另传端口。
+## 资料与协议
 
-    node tools/device.mjs inputs.json
-    npm test
+`tools/device.mjs` 是仓库自带的本机设备进程，提供两个端点：
 
-以 GET /feed 读取来件，stream 是文件的顶层数组名。offset 表示已读条数，limit 表示本页上限，本机返回 stream、records、next、end。重复读取同一偏移会得到相同来件，偏移不代表业务时刻或设备序号。
+- `GET /feed?stream=&offset=&limit=` → `{ stream, records, next, end }`，分页只读；重复读同一偏移得到相同来件，偏移不代表业务时刻。
+- `POST /inbox` 收 `{ id, payload }`，返回 HTTP 202 与同一 id。**收讫只证明报文进入设备端，业务动作以对应 feed 来件确认。**
 
-向 POST /inbox 发送包含 id、payload 的 JSON 对象，可看到程序原样记录所收到的来件，并返回 HTTP 202 和同一 id。收讫只证明报文进入设备端，业务动作与外部物证由对应的来件确认。
+三份合成资料各跑一个设备进程：
+
+| 文件 | 角色 | 流 |
+| --- | --- | --- |
+| `data/field.json` | 现场接线员 | wires（实际跳纤）、verify（回环见证）、slots、claims、bookings、receipt |
+| `data/meter-old.json` | 旧仪表 | meter（仅 port/power） |
+| `data/meter-new.json` | 新仪表 | meter（port/power/tone/dir） |
+
+## 目录结构
+
+```
+lib/topology.mjs   按 wires 重建物理段历史（逻辑通道编号不在此层）
+lib/evidence.mjs   实用光路确证、证据包封存、旧波形认领、接续判定、迟到回环追查
+lib/schedule.mjs   受保护区间、试验可办性、一次重测、备纤接续
+lib/ledger.mjs     追加式台账（只追加不改写，否定以 supersede 引用原编号）
+lib/feed.mjs       设备协议客户端（feed 分页去重、inbox 收讫）
+lib/local-device.mjs 启动本机 device.mjs 进程
+tools/hub.mjs      联调枢纽：对接三种设备，执行命令并提供查询
+tools/demo.mjs     全流程演示
+data/*.json        新端口、新租户、备路的合成联调资料
+```
+
+## 运行
+
+使用 Node.js 24。
+
+```bash
+npm test          # 19 个测试：领域单测 + 调度单测 + 三设备真实进程的端到端测试
+npm run demo      # 全流程演示（临时目录建台账，退出即清理）
+
+# 或手动起枢纽（端口可省，由系统分配并打印）
+node tools/hub.mjs data/field.json data/meter-old.json data/meter-new.json ledger.json 5199
+```
+
+## 枢纽端点
+
+先 `POST /sync` 同步三个设备的来件，再使用：
+
+- `GET /paths?at=` —— 每条实用光路：物理路径、是否亮灯、激励、双向见证、是否确证及原因。
+- `GET /experiments?at=` —— 可办的下场试验与每条阻塞原因、是否已用重测。
+- `GET /coverage` —— 证据覆盖、受保护区间、已交付证据、争议裁决。
+- `GET /bookings` —— 备纤芯申请与签收对应（request 挂起 / received 可解析）。
+- `GET /ledger` —— 追加式台账全量条目。
+- `POST /command` —— 业务命令，体为 `{ id, device, at, payload: { kind, ... } }`，
+  先入对应设备 inbox 取得收讫，再做领域裁决。kind 包括：
+  `submit`（租户提交试验）、`patch-order`（管理员跳纤，待 feed 实证）、
+  `excite`（新仪表激励，待 feed 实证）、`sample`（确认采样封存证据）、
+  `attach-old`（旧仪表功率附注）、`retest`（一次重测+已发区间）、
+  `continue`（接续备纤，强制反向测通）、`dispute`（迟到回环追查）。
+
+## 合成时间线（data/field.json）
+
+- `[1,30)` G/p1-A：旧仪表亮灯；新仪表 exp-E 与 v1/v2 双向见证在 20 前齐备，s1 签收 `[8,20)`。
+- `[30,80)` G/p1-B：实际改接到台位 B，v3/v4 与 nm5/nm6 重新双向确证，甲的独立试验 E 在此封存 `[42,48)`。
+- G2 备纤：40 起 p2-A 只有正向 v5；70 改接 p3-B，78 反向 v6 测通后接续才可承诺。
+- 乙的试验需连续 7 段、实得 6，触发一次重测；第二次重测被拒。
+- 迟到回环 late-1 与 s1 同窗口同路径但实际作用成立 → 维持；late-2 在改接后 → 拒收。

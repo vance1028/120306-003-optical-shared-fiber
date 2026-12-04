@@ -1,0 +1,10 @@
+{
+  "meter": [
+    { "id": "nm1", "boot": "n1", "port": "p1", "power": 9, "tone": "exp-E", "dir": "out",  "at": 10 },
+    { "id": "nm2", "boot": "n1", "port": "p1", "power": 9, "tone": "exp-E", "dir": "back", "at": 17 },
+    { "id": "nm5", "boot": "n1", "port": "p1", "power": 9, "tone": "exp-E", "dir": "out",  "at": 43 },
+    { "id": "nm6", "boot": "n1", "port": "p1", "power": 9, "tone": "exp-E", "dir": "back", "at": 46 },
+    { "id": "nm3", "boot": "n1", "port": "p2", "power": 9, "tone": "exp-K", "dir": "out",  "at": 50 },
+    { "id": "nm4", "boot": "n1", "port": "p3", "power": 9, "tone": "exp-K", "dir": "back", "at": 75 }
+  ]
+}

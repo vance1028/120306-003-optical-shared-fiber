@@ -1,0 +1,8 @@
+{
+  "meter": [
+    { "id": "om1", "boot": "a", "port": "p1", "power": 9, "at": 2 },
+    { "id": "om3", "boot": "a", "port": "p1", "power": 9, "at": 12 },
+    { "id": "om2", "boot": "a", "port": "p1", "power": 9, "at": 35 },
+    { "id": "om4", "boot": "a", "port": "p1", "power": 9, "at": 45 }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "wires": [
+    { "id": "w1", "strand": "G",  "from": "p1", "to": "A", "at": 1 },
+    { "id": "w2", "strand": "G",  "from": "p1", "to": "B", "at": 30 },
+    { "id": "w3", "strand": "G2", "from": "p2", "to": "A", "at": 40 },
+    { "id": "w4", "strand": "G2", "from": "p3", "to": "B", "at": 70 },
+    { "id": "w5", "strand": "G",  "from": "p1", "to": "A", "at": 80 }
+  ],
+  "verify": [
+    { "id": "v1", "strand": "G",  "loop": "out",  "at": 12 },
+    { "id": "v2", "strand": "G",  "loop": "back", "at": 17 },
+    { "id": "v3", "strand": "G",  "loop": "out",  "at": 44 },
+    { "id": "v4", "strand": "G",  "loop": "back", "at": 47 },
+    { "id": "v5", "strand": "G2", "loop": "out",  "at": 52 },
+    { "id": "v6", "strand": "G2", "loop": "back", "at": 78 },
+    { "id": "v8", "strand": "G2", "loop": "out",  "at": 74 },
+    { "id": "v7", "strand": "G",  "loop": "out",  "at": 92 }
+  ],
+  "slots": [
+    { "id": "sl1", "tenant": "jia", "strand": "G",  "start": 8,  "continuous": 0 },
+    { "id": "sl2", "tenant": "yi",  "strand": "G",  "start": 36, "continuous": 7 },
+    { "id": "sl3", "tenant": "jia", "strand": "G2", "start": 42, "continuous": 0 }
+  ],
+  "claims": [
+    { "id": "cl1", "tenant": "jia", "strand": "G",  "stableThrough": 78, "mode": "splittable" },
+    { "id": "cl2", "tenant": "yi",  "strand": "G",  "stableThrough": 60, "minContinuous": 7 },
+    { "id": "cl3", "tenant": "jia", "strand": "G2", "stableThrough": 90, "mode": "splittable" }
+  ],
+  "bookings": [
+    { "id": "bk1", "kind": "request",  "tenant": "yi",  "strand": "G2", "at": 20 },
+    { "id": "bk2", "kind": "received", "tenant": "jia", "strand": "G",  "at": 21, "ref": "s1" }
+  ],
+  "receipt": [
+    { "id": "s1", "tenant": "jia", "strand": "G", "path": "G/p1-A", "window": [8, 20] }
+  ]
+}
